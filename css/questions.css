@@ -1,5 +1,16 @@
 /* Question types and interactive component styles (Part B) */
 
+/* Named visual constants for exhibits, explanations, and MCQ buttons */
+:root {
+  --exhibit-bg: #0f172a;
+  --exhibit-fg: #e2e8f0;
+  --exhibit-border: #1e293b;
+  --ok-soft: rgba(27, 127, 59, 0.12);
+  --q-radius-md: 10px;
+  --q-radius-sm: 8px;
+  --q-radius-key: 6px;
+}
+
 /* Monospace dark exhibit block (overrides .mono uppercase/letter-spacing from style.css) */
 pre.exhibit,
 pre.exhibit.mono {
@@ -8,10 +19,10 @@ pre.exhibit.mono {
   max-width: 100%;
   margin: 10px 0 12px;
   padding: 12px 14px;
-  background: #0f172a;
-  color: #e2e8f0;
-  border: 1px solid #1e293b;
-  border-radius: 10px;
+  background: var(--exhibit-bg);
+  color: var(--exhibit-fg);
+  border: 1px solid var(--exhibit-border);
+  border-radius: var(--q-radius-md);
   font-family: 'JetBrains Mono', Consolas, Monaco, 'Courier New', monospace;
   font-size: 12.5px;
   line-height: 1.5;
@@ -23,19 +34,19 @@ pre.exhibit.mono {
   box-sizing: border-box;
 }
 
-/* Explanation block shown after a question is solved */
+/* Explanation callout shown after a question is solved */
 .q-explain {
   margin-top: 10px;
   padding: 10px 12px;
   border-left: 3px solid var(--ok);
   background: var(--soft);
-  border-radius: 8px;
+  border-radius: var(--q-radius-sm);
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--fg);
 }
 
-/* Multiple-choice question options */
+/* Vertical stack of multiple-choice option buttons */
 .mcq-options {
   display: flex;
   flex-direction: column;
@@ -43,6 +54,7 @@ pre.exhibit.mono {
   margin-top: 12px;
 }
 
+/* Base style for each option button (focusable and large enough for touch) */
 .mcq-opt {
   display: flex;
   align-items: flex-start;
@@ -51,7 +63,7 @@ pre.exhibit.mono {
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--bd);
-  border-radius: 10px;
+  border-radius: var(--q-radius-md);
   background: var(--card);
   color: var(--fg);
   font: inherit;
@@ -75,11 +87,12 @@ pre.exhibit.mono {
   opacity: 0.85;
 }
 
+/* Option letter badge (A, B, C, D) */
 .mcq-opt-key {
   flex-shrink: 0;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--q-radius-key);
   background: var(--soft);
   border: 1px solid var(--bd);
   color: var(--mut);
@@ -91,6 +104,7 @@ pre.exhibit.mono {
   justify-content: center;
 }
 
+/* Option text wraps cleanly at narrow mobile widths */
 .mcq-opt-text {
   flex: 1;
   min-width: 0;
@@ -100,7 +114,7 @@ pre.exhibit.mono {
   padding-top: 1px;
 }
 
-/* Wrong option state (student can still click another option to retry) */
+/* Red error state for a wrong attempt (student can still click another option) */
 .mcq-opt.is-wrong {
   border-color: var(--red);
   background: var(--redsoft);
@@ -113,10 +127,10 @@ pre.exhibit.mono {
   color: #fff;
 }
 
-/* Correct option state */
+/* Green state for the correct option */
 .mcq-opt.is-correct {
   border-color: var(--ok);
-  background: rgba(27, 127, 59, 0.12);
+  background: var(--ok-soft);
   color: var(--ok);
   opacity: 1;
 }
@@ -127,6 +141,7 @@ pre.exhibit.mono {
   color: #fff;
 }
 
+/* Inline feedback line shown when a wrong option is clicked */
 .mcq-feedback {
   margin-top: 8px;
   font-size: 13px;
@@ -134,7 +149,7 @@ pre.exhibit.mono {
   min-height: 18px;
 }
 
-/* Mobile adjustments down to 360px */
+/* Mobile adjustments down to 360px viewport width */
 @media (max-width: 480px) {
   pre.exhibit,
   pre.exhibit.mono {
