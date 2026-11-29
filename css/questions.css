@@ -1,1 +1,149 @@
-/* Question types and interactive component styles (placeholder) */
+/* Question types and interactive component styles (Part B) */
+
+/* Monospace dark exhibit block (overrides .mono uppercase/letter-spacing from style.css) */
+pre.exhibit,
+pre.exhibit.mono {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', Consolas, Monaco, 'Courier New', monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: pre;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+/* Explanation block shown after a question is solved */
+.q-explain {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ok);
+  background: var(--soft);
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+/* Multiple-choice question options */
+.mcq-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mcq-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mcq-opt:hover:not(:disabled) {
+  border-color: var(--mut);
+  background: var(--soft);
+}
+
+.mcq-opt:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.mcq-opt:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.mcq-opt-key {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--soft);
+  border: 1px solid var(--bd);
+  color: var(--mut);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mcq-opt-text {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  padding-top: 1px;
+}
+
+/* Wrong option state (student can still click another option to retry) */
+.mcq-opt.is-wrong {
+  border-color: var(--red);
+  background: var(--redsoft);
+  color: var(--red);
+}
+
+.mcq-opt.is-wrong .mcq-opt-key {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+/* Correct option state */
+.mcq-opt.is-correct {
+  border-color: var(--ok);
+  background: rgba(27, 127, 59, 0.12);
+  color: var(--ok);
+  opacity: 1;
+}
+
+.mcq-opt.is-correct .mcq-opt-key {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.mcq-feedback {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--red);
+  min-height: 18px;
+}
+
+/* Mobile adjustments down to 360px */
+@media (max-width: 480px) {
+  pre.exhibit,
+  pre.exhibit.mono {
+    font-size: 11.5px;
+    padding: 10px 12px;
+  }
+
+  .mcq-opt {
+    padding: 10px;
+    gap: 8px;
+  }
+}
