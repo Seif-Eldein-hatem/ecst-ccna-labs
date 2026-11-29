@@ -20,6 +20,22 @@
   var MSG_WRONG = 'Incorrect — try another option.';
   var MSG_WRONG_TOAST = 'Incorrect — try again';
 
+  var TRAILING_PUNCTUATION = '.,!?;';
+
+  // Cisco IOS abbreviation expansions (longest multi-word phrases first)
+  var IOS_ABBREVIATIONS = [
+    { from: ['conf', 't'], to: ['configure', 'terminal'] },
+    { from: ['config', 't'], to: ['configure', 'terminal'] },
+    { from: ['no', 'sh'], to: ['no', 'shutdown'] },
+    { from: ['ip', 'add'], to: ['ip', 'address'] },
+    { from: ['write', 'mem'], to: ['write', 'memory'] },
+    { from: ['wr', 'mem'], to: ['write', 'memory'] },
+    { from: ['sh'], to: ['show'] },
+    { from: ['int'], to: ['interface'] },
+    { from: ['en'], to: ['enable'] },
+    { from: ['wr'], to: ['write', 'memory'] }
+  ];
+
   // Escapes special HTML characters so user/data text cannot inject markup.
   // Receives: any value to convert to safe text.
   // Returns: an HTML-escaped string.
@@ -214,6 +230,286 @@
     }
   }
 
+  var INTERFACE_PREFIXES = [
+    { prefix: 'gigabitethernet', canonical: 'gigabitethernet' },
+    { prefix: 'gi', canonical: 'gigabitethernet' },
+    { prefix: 'g', canonical: 'gigabitethernet' },
+    { prefix: 'fastethernet', canonical: 'fastethernet' },
+    { prefix: 'fa', canonical: 'fastethernet' },
+    { prefix: 'f', canonical: 'fastethernet' }
+  ];
+
+  // Checks whether a single character is whitespace.
+  // Receives: ch (single-character string).
+  // Returns: true if ch is a space, tab, or newline; otherwise false.
+  function isWhitespaceChar(ch) {
+    return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r';
+  }
+
+  // Checks whether a single character is trailing punctuation to strip.
+  // Receives: ch (single-character string).
+  // Returns: true if ch is in TRAILING_PUNCTUATION; otherwise false.
+  function isTrailingPunctuation(ch) {
+    return TRAILING_PUNCTUATION.indexOf(ch) !== -1;
+  }
+
+  // Collapses repeated whitespace and removes extra spaces around commas.
+  // Receives: text (string).
+  // Returns: space-normalized string.
+  function collapseSpaces(text) {
+    var result = '';
+
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+
+      if (isWhitespaceChar(ch)) {
+        if (result.length > 0) {
+          var prev = result[result.length - 1];
+          if (prev !== ' ' && prev !== ',') {
+            result += ' ';
+          }
+        }
+      } else if (ch === ',') {
+        if (result.length > 0 && result[result.length - 1] === ' ') {
+          result = result.slice(0, result.length - 1);
+        }
+        result += ',';
+      } else {
+        result += ch;
+      }
+    }
+
+    return result;
+  }
+
+  // Removes trailing punctuation and trailing spaces from the end of a string.
+  // Receives: text (string).
+  // Returns: trimmed string without trailing sentence punctuation.
+  function stripTrailingPunctuation(text) {
+    var end = text.length;
+
+    for (var i = text.length - 1; i >= 0; i--) {
+      var ch = text[i];
+      if (isTrailingPunctuation(ch) || isWhitespaceChar(ch)) {
+        end = i;
+      } else {
+        break;
+      }
+    }
+
+    return text.slice(0, end);
+  }
+
+  // Normalizes plain text: lowercase, trim, collapse spaces, and strip trailing punctuation.
+  // Receives: raw (any input value).
+  // Returns: normalized lowercase string.
+  function normalizeText(raw) {
+    if (raw === null || raw === undefined) {
+      return '';
+    }
+
+    var lowered = String(raw).toLowerCase();
+    var collapsed = collapseSpaces(lowered);
+    return stripTrailingPunctuation(collapsed);
+  }
+
+  // Checks whether a string looks like an interface slot/port suffix such as '0/0' or '1/0/1'.
+  // Receives: text (string).
+  // Returns: true if text contains digits and at least one '/', otherwise false.
+  function isPortSuffix(text) {
+    if (!text || text.length < 3) {
+      return false;
+    }
+
+    var hasSlash = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      var isDigit = (ch >= '0' && ch <= '9');
+
+      if (ch === '/') {
+        if (i === 0 || i === text.length - 1 || text[i - 1] === '/') {
+          return false;
+        }
+        hasSlash = true;
+      } else if (!isDigit) {
+        return false;
+      }
+    }
+
+    return hasSlash;
+  }
+
+  // Checks whether a token exactly matches a known short or long interface prefix.
+  // Receives: token (lowercase word string).
+  // Returns: true if token is an interface prefix word, otherwise false.
+  function isInterfacePrefixWord(token) {
+    for (var i = 0; i < INTERFACE_PREFIXES.length; i++) {
+      if (token === INTERFACE_PREFIXES[i].prefix) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Converts short and long Ethernet interface names to a single canonical form.
+  // Receives: token (lowercase token string).
+  // Returns: canonical interface token or the original token.
+  function normalizeInterfaceToken(token) {
+    for (var i = 0; i < INTERFACE_PREFIXES.length; i++) {
+      var entry = INTERFACE_PREFIXES[i];
+      if (token.indexOf(entry.prefix) === 0) {
+        var rest = token.slice(entry.prefix.length);
+        if (isPortSuffix(rest)) {
+          return entry.canonical + rest;
+        }
+      }
+    }
+    return token;
+  }
+
+  // Finds an abbreviation rule in IOS_ABBREVIATIONS matching tokens starting at index.
+  // Receives: tokens (array of strings), index (number).
+  // Returns: matching rule object or null.
+  function matchAbbreviationAt(tokens, index) {
+    for (var i = 0; i < IOS_ABBREVIATIONS.length; i++) {
+      var entry = IOS_ABBREVIATIONS[i];
+      var len = entry.from.length;
+
+      if (index + len <= tokens.length) {
+        var matched = true;
+        for (var j = 0; j < len; j++) {
+          if (tokens[index + j] !== entry.from[j]) {
+            matched = false;
+            break;
+          }
+        }
+        if (matched) {
+          return entry;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  // Expands Cisco IOS abbreviations and interface names across an array of tokens.
+  // Receives: tokens (array of normalized word strings).
+  // Returns: new array of expanded tokens.
+  function expandIosTokens(tokens) {
+    var expanded = [];
+
+    for (var i = 0; i < tokens.length; i++) {
+      var abbr = matchAbbreviationAt(tokens, i);
+      if (abbr) {
+        for (var j = 0; j < abbr.to.length; j++) {
+          expanded.push(abbr.to[j]);
+        }
+        i += abbr.from.length - 1;
+      } else if (isInterfacePrefixWord(tokens[i]) && i + 1 < tokens.length && isPortSuffix(tokens[i + 1])) {
+        expanded.push(normalizeInterfaceToken(tokens[i] + tokens[i + 1]));
+        i += 1;
+      } else {
+        expanded.push(normalizeInterfaceToken(tokens[i]));
+      }
+    }
+
+    return expanded;
+  }
+
+  // Normalizes a Cisco IOS command string by cleaning text and expanding IOS abbreviations.
+  // Receives: raw (any input value).
+  // Returns: normalized IOS command string.
+  function normalizeIos(raw) {
+    var base = normalizeText(raw);
+    if (!base) {
+      return '';
+    }
+
+    var tokens = base.split(' ');
+    var expanded = expandIosTokens(tokens);
+    return expanded.join(' ');
+  }
+
+  // Grades a text-type question by normalizing both the student answer and accepted answers.
+  // Receives: q (question object), answer (student input string).
+  // Returns: true if the normalized answer matches any accepted candidate, otherwise false.
+  function checkTextAnswer(q, answer) {
+    if (!q || typeof q.a !== 'string' || answer === null || answer === undefined) {
+      return false;
+    }
+
+    var normalizeFn;
+    if (q.norm === 'ios') {
+      normalizeFn = normalizeIos;
+    } else {
+      normalizeFn = normalizeText;
+    }
+
+    var normalizedInput = normalizeFn(answer);
+    if (!normalizedInput) {
+      return false;
+    }
+
+    var candidates = q.a.split(';');
+    for (var i = 0; i < candidates.length; i++) {
+      var normalizedCandidate = normalizeFn(candidates[i]);
+      if (normalizedCandidate && normalizedCandidate === normalizedInput) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  // Wraps a QuestionTypes 'text' handler so its check uses checkTextAnswer while keeping render.
+  // Receives: handler (question type handler object).
+  // Returns: wrapped handler object.
+  function wrapTextHandler(handler) {
+    var wrapped = {};
+    for (var key in handler) {
+      if (Object.prototype.hasOwnProperty.call(handler, key)) {
+        wrapped[key] = handler[key];
+      }
+    }
+    wrapped.check = checkTextAnswer;
+    return wrapped;
+  }
+
+  // Hooks QuestionTypes.register so the default 'text' type uses improved normalization.
+  // Receives: nothing.
+  // Returns: nothing.
+  function hookTextQuestionType() {
+    if (typeof window === 'undefined' || !window.QuestionTypes || typeof window.QuestionTypes.register !== 'function') {
+      return;
+    }
+
+    if (typeof window.QuestionTypes.get === 'function') {
+      var existingText = window.QuestionTypes.get('text');
+      if (existingText) {
+        window.QuestionTypes.register('text', wrapTextHandler(existingText));
+      }
+    }
+
+    var originalRegister = window.QuestionTypes.register;
+    window.QuestionTypes.register = function (type, handler) {
+      if (type === 'text' && handler) {
+        handler = wrapTextHandler(handler);
+      }
+      return originalRegister.call(this, type, handler);
+    };
+  }
+
+  // Exposes window.Norm.ios for shared Cisco IOS normalization across modules.
+  // Receives: nothing.
+  // Returns: nothing.
+  function exportNormApi() {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    window.Norm = window.Norm || {};
+    window.Norm.ios = normalizeIos;
+  }
+
   // Registers the 'mcq' question handler in the shared QuestionTypes registry.
   // Receives: nothing.
   // Returns: nothing.
@@ -229,6 +525,8 @@
     });
   }
 
-  // Initialize registration immediately when script loads
+  // Initialize shared normalizer, text-type check hook, and MCQ registration on load
+  exportNormApi();
+  hookTextQuestionType();
   registerMcqType();
 })();
