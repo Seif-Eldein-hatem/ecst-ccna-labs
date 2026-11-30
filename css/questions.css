@@ -214,3 +214,181 @@ pre.exhibit.mono {
   font-weight: 600;
   color: var(--fg);
 }
+
+/* Exam question screen, selection state, navigation, and palette (Part B) */
+.exam-card {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.exam-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.exam-progress {
+  color: var(--mut);
+}
+
+.exam-flag-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--bd);
+  border-radius: var(--q-radius-sm);
+  background: var(--soft);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exam-flag-btn:focus-visible,
+.exam-palette-btn:focus-visible,
+.exam-nav .btn:focus-visible,
+.exam-start-btn:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.exam-flag-btn.is-flagged {
+  border-color: #d97706;
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+
+.exam-question-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--fg);
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.exam-card .mcq-opt.is-selected {
+  border-color: var(--red);
+  background: var(--redsoft);
+}
+
+.exam-card .mcq-opt.is-selected .mcq-opt-key {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.exam-input {
+  width: 100%;
+  max-width: 100%;
+  margin: 4px 0 0;
+  box-sizing: border-box;
+}
+
+.exam-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.exam-nav .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.exam-palette-wrap {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bd);
+}
+
+.exam-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.exam-palette-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--bd);
+  border-radius: var(--q-radius-sm);
+  background: var(--card);
+  color: var(--fg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+}
+
+.exam-palette-btn.is-answered {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.exam-palette-btn.is-flagged {
+  box-shadow: inset 0 -3px 0 #d97706;
+  border-color: #d97706;
+}
+
+.exam-palette-btn.is-current {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+  font-weight: 700;
+}
+
+.exam-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.exam-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.exam-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  display: inline-block;
+}
+
+.exam-dot.is-current {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+}
+
+.exam-dot.is-answered {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.exam-dot.is-flagged {
+  border-color: #d97706;
+  box-shadow: inset 0 -3px 0 #d97706;
+}
+
+@media (max-width: 480px) {
+  .exam-nav {
+    flex-wrap: wrap;
+  }
+
+  .exam-nav .btn {
+    flex: 1 1 120px;
+  }
+}
