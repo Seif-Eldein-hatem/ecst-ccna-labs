@@ -162,3 +162,55 @@ pre.exhibit.mono {
     gap: 8px;
   }
 }
+
+/* Exam mode start screen and placeholder card (Part B) */
+.exam-card h2 {
+  margin-top: 6px;
+}
+
+.exam-subtitle {
+  margin: 8px 0 0;
+}
+
+.exam-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.exam-stat {
+  padding: 12px 14px;
+  border: 1px solid var(--bd);
+  border-radius: var(--q-radius-md);
+  background: var(--soft);
+}
+
+.exam-stat-value {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.exam-rules {
+  margin: 20px 0 0;
+  padding-left: 20px;
+  color: var(--fg);
+  line-height: 1.6;
+}
+
+.exam-rules li + li {
+  margin-top: 6px;
+}
+
+.exam-actions {
+  margin-top: 24px;
+}
+
+.exam-status {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fg);
+}
