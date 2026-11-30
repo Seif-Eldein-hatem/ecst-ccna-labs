@@ -230,8 +230,32 @@ pre.exhibit.mono {
   margin-bottom: 14px;
 }
 
+.exam-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .exam-progress {
   color: var(--mut);
+}
+
+.exam-timer {
+  padding: 5px 10px;
+  border: 1px solid var(--bd);
+  border-radius: var(--q-radius-sm);
+  background: var(--soft);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.exam-timer.is-low {
+  border-color: var(--red);
+  background: var(--redsoft);
+  color: var(--red);
 }
 
 .exam-flag-btn {
@@ -290,8 +314,16 @@ pre.exhibit.mono {
 .exam-nav {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 20px;
+}
+
+.exam-nav-step {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .exam-nav .btn:disabled {

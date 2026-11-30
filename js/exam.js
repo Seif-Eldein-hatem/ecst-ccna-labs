@@ -1,13 +1,22 @@
-// Timed exam mode and scoring engine (Part B - Question Screen & Palette)
+// Timed exam mode and scoring engine (Part B - Timer, Draft Save & Submit)
 
 (function () {
   'use strict';
 
-  // Named constants for exam rules, question types, ASCII codes, IDs, CSS classes, and labels
+  // Named constants for exam rules, timing, storage, question types, IDs, CSS classes, and labels
   var QUESTION_COUNT = 30;
   var DURATION_MIN = 45;
   var PASS_PERCENT = 80;
   var ASCII_CODE_A = 65;
+
+  var MS_PER_SECOND = 1000;
+  var SECONDS_PER_MINUTE = 60;
+  var LOW_TIME_SECONDS = 60;
+  var TIMER_INTERVAL_MS = 1000;
+
+  var DRAFT_KEY_PREFIX = 'ecst_exam_draft_';
+  var DEFAULT_USER_KEY = 'guest';
+  var EXAM_ROUTE = 'exam';
 
   var TYPE_TEXT = 'text';
   var TYPE_MCQ = 'mcq';
@@ -16,7 +25,10 @@
   var ID_PREV_BTN = 'exam-prev-btn';
   var ID_NEXT_BTN = 'exam-next-btn';
   var ID_FLAG_BTN = 'exam-flag-btn';
+  var ID_SUBMIT_BTN = 'exam-submit-btn';
+  var ID_TIMER = 'exam-timer';
   var ID_TEXT_INPUT = 'exam-text-input';
+  var ID_EXAM_ROOT = 'exam-root';
 
   var CLASS_EXAM_CARD = 'card exam-card';
   var CLASS_EXAM_SUBTITLE = 'text-mut exam-subtitle';
@@ -28,15 +40,20 @@
   var CLASS_EXAM_ACTIONS = 'exam-actions';
   var CLASS_EXAM_BTN = 'btn exam-start-btn';
   var CLASS_EXAM_TOP = 'exam-top';
+  var CLASS_EXAM_TOP_RIGHT = 'exam-top-right';
   var CLASS_EXAM_PROGRESS = 'mono exam-progress';
+  var CLASS_EXAM_TIMER = 'mono exam-timer';
   var CLASS_EXAM_FLAG_BTN = 'exam-flag-btn';
   var CLASS_EXAM_QUESTION = 'exam-question-text';
   var CLASS_EXAM_INPUT = 'exam-input';
   var CLASS_EXAM_NAV = 'exam-nav';
+  var CLASS_EXAM_NAV_STEP = 'exam-nav-step';
+  var CLASS_EXAM_SUBMIT_BTN = 'btn exam-submit-btn';
   var CLASS_EXAM_PALETTE_WRAP = 'exam-palette-wrap';
   var CLASS_EXAM_PALETTE = 'exam-palette';
   var CLASS_EXAM_PALETTE_BTN = 'exam-palette-btn';
   var CLASS_EXAM_LEGEND = 'exam-legend';
+  var CLASS_EXAM_STATUS = 'exam-status';
   var CLASS_MCQ_OPTIONS = 'mcq-options';
   var CLASS_MCQ_OPT = 'mcq-opt';
   var CLASS_MCQ_KEY = 'mcq-opt-key';
@@ -46,6 +63,7 @@
   var CLASS_CURRENT = 'is-current';
   var CLASS_ANSWERED = 'is-answered';
   var CLASS_FLAGGED = 'is-flagged';
+  var CLASS_LOW_TIME = 'is-low';
 
   var TITLE_START = 'CCNA Practice Exam';
   var SUBTITLE_START = 'Timed mixed-topic assessment drawn from all challenge rooms.';
@@ -55,17 +73,23 @@
   var BTN_NEXT_LABEL = 'Next';
   var BTN_FLAG_LABEL = 'Flag';
   var BTN_FLAGGED_LABEL = 'Flagged';
+  var BTN_SUBMIT_LABEL = 'Submit exam';
   var EMPTY_POOL_MSG = 'No eligible questions found for the exam.';
+  var SUBMITTED_MSG = 'Exam submitted';
 
-  // Single plain exam state object extended by later parts (answers, flags, endTime)
+  // Single plain exam state object extended across parts
   var examState = {
     started: false,
+    ownerEmail: '',
     currentIndex: 0,
     questions: [],
     answers: {},
     flags: {},
     endTime: null
   };
+
+  var timerId = null;
+  var hashListenerAttached = false;
 
   // Escapes special HTML characters so user/data text cannot inject markup.
   // Receives: value (any value to convert to safe text).
@@ -119,6 +143,40 @@
     return [];
   }
 
+  // Reads the active user's email for scoping the separate draft localStorage key.
+  // Receives: nothing.
+  // Returns: lowercase email string or DEFAULT_USER_KEY.
+  function getCurrentUserEmail() {
+    var me = null;
+
+    if (typeof window !== 'undefined') {
+      if (window.Store && typeof window.Store.get === 'function') {
+        var state = window.Store.get();
+        if (state && state.me) {
+          me = state.me;
+        }
+      }
+      if (!me && window.S && window.S.me) {
+        me = window.S.me;
+      }
+    }
+
+    if (typeof me === 'string' && me.trim()) {
+      return me.trim().toLowerCase();
+    }
+    if (me && typeof me.email === 'string' && me.email.trim()) {
+      return me.email.trim().toLowerCase();
+    }
+    return DEFAULT_USER_KEY;
+  }
+
+  // Builds the separate per-user localStorage key used for saving exam drafts.
+  // Receives: nothing.
+  // Returns: localStorage key string.
+  function getDraftKey() {
+    return DRAFT_KEY_PREFIX + getCurrentUserEmail();
+  }
+
   // Resolves a question's normalized type string ('mcq' or 'text').
   // Receives: q (question object).
   // Returns: type string.
@@ -161,6 +219,217 @@
     }
 
     return pool;
+  }
+
+  // Finds the { roomId, qId } reference for a given question object in the rooms list.
+  // Receives: targetQ (question object).
+  // Returns: { roomId, qId } object or null if not found.
+  function getQuestionRef(targetQ) {
+    var rooms = getAllRooms();
+
+    for (var i = 0; i < rooms.length; i++) {
+      var room = rooms[i];
+      if (room && Array.isArray(room.qs)) {
+        for (var j = 0; j < room.qs.length; j++) {
+          if (room.qs[j] === targetQ) {
+            var qId = j;
+            if (targetQ.id !== undefined) {
+              qId = targetQ.id;
+            }
+            return { roomId: room.id, qId: qId };
+          }
+        }
+      }
+    }
+
+    return null;
+  }
+
+  // Looks up an eligible question object matching a saved { roomId, qId } reference.
+  // Receives: ref ({ roomId, qId } object).
+  // Returns: matching question object or null.
+  function findQuestionByRef(ref) {
+    if (!ref || ref.roomId === undefined || ref.qId === undefined) {
+      return null;
+    }
+
+    var rooms = getAllRooms();
+    for (var i = 0; i < rooms.length; i++) {
+      var room = rooms[i];
+      if (room && room.id === ref.roomId && Array.isArray(room.qs)) {
+        for (var j = 0; j < room.qs.length; j++) {
+          var q = room.qs[j];
+          var qId = j;
+          if (q && q.id !== undefined) {
+            qId = q.id;
+          }
+          if (qId === ref.qId && isAllowedQuestion(q)) {
+            return q;
+          }
+        }
+      }
+    }
+
+    return null;
+  }
+
+  // Converts the active examState.questions array into serializable { roomId, qId } refs.
+  // Receives: questions (array of question objects).
+  // Returns: array of { roomId, qId } objects.
+  function buildDraftRefs(questions) {
+    var refs = [];
+    for (var i = 0; i < questions.length; i++) {
+      var ref = getQuestionRef(questions[i]);
+      if (ref) {
+        refs.push(ref);
+      }
+    }
+    return refs;
+  }
+
+  // Restores an array of question objects from saved { roomId, qId } references.
+  // Receives: refs (array of { roomId, qId } objects).
+  // Returns: array of question objects, or null if invalid/incomplete.
+  function restoreQuestionsFromRefs(refs) {
+    if (!Array.isArray(refs) || refs.length === 0) {
+      return null;
+    }
+
+    var questions = [];
+    for (var i = 0; i < refs.length; i++) {
+      var q = findQuestionByRef(refs[i]);
+      if (!q) {
+        return null;
+      }
+      questions.push(q);
+    }
+
+    return questions;
+  }
+
+  // Saves the current in-progress exam draft to localStorage under a per-user key.
+  // Receives: nothing.
+  // Returns: nothing.
+  function saveDraft() {
+    if (typeof localStorage === 'undefined' || !examState.started) {
+      return;
+    }
+
+    var payload = {
+      questionRefs: buildDraftRefs(examState.questions),
+      currentIndex: examState.currentIndex,
+      answers: examState.answers,
+      flags: examState.flags,
+      endTime: examState.endTime
+    };
+
+    try {
+      localStorage.setItem(getDraftKey(), JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  // Removes the saved in-progress exam draft for the active user from localStorage.
+  // Receives: nothing.
+  // Returns: nothing.
+  function clearDraft() {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    try {
+      localStorage.removeItem(getDraftKey());
+    } catch (e) {}
+  }
+
+  // Loads and validates a saved exam draft for the active user from localStorage.
+  // Receives: nothing.
+  // Returns: restored draft object or null if none exists or data is invalid.
+  function loadDraft() {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    var raw = null;
+    try {
+      raw = localStorage.getItem(getDraftKey());
+    } catch (e) {
+      return null;
+    }
+
+    if (!raw) {
+      return null;
+    }
+
+    var parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+
+    if (!parsed || typeof parsed.endTime !== 'number') {
+      return null;
+    }
+
+    var questions = restoreQuestionsFromRefs(parsed.questionRefs);
+    if (!questions) {
+      return null;
+    }
+
+    var safeIndex = 0;
+    if (typeof parsed.currentIndex === 'number' && parsed.currentIndex >= 0 && parsed.currentIndex < questions.length) {
+      safeIndex = parsed.currentIndex;
+    }
+
+    var safeAnswers = {};
+    if (parsed.answers && typeof parsed.answers === 'object') {
+      safeAnswers = parsed.answers;
+    }
+
+    var safeFlags = {};
+    if (parsed.flags && typeof parsed.flags === 'object') {
+      safeFlags = parsed.flags;
+    }
+
+    return {
+      questions: questions,
+      currentIndex: safeIndex,
+      answers: safeAnswers,
+      flags: safeFlags,
+      endTime: parsed.endTime
+    };
+  }
+
+  // Resets the in-memory examState object back to an idle state.
+  // Receives: nothing.
+  // Returns: nothing.
+  function resetExamState() {
+    examState.started = false;
+    examState.ownerEmail = '';
+    examState.currentIndex = 0;
+    examState.questions = [];
+    examState.answers = {};
+    examState.flags = {};
+    examState.endTime = null;
+  }
+
+  // Restores a saved draft from localStorage into examState when available.
+  // Receives: nothing.
+  // Returns: true if a draft was restored, otherwise false.
+  function restoreDraftIntoState() {
+    var draft = loadDraft();
+    if (!draft) {
+      return false;
+    }
+
+    examState.started = true;
+    examState.ownerEmail = getCurrentUserEmail();
+    examState.questions = draft.questions;
+    examState.currentIndex = draft.currentIndex;
+    examState.answers = draft.answers;
+    examState.flags = draft.flags;
+    examState.endTime = draft.endTime;
+    return true;
   }
 
   // Shuffles an array in place using Fisher-Yates with a plain for loop.
@@ -229,6 +498,148 @@
     return Boolean(examState.flags[index]);
   }
 
+  // Counts how many questions in the active exam currently have no answer.
+  // Receives: nothing.
+  // Returns: number of unanswered questions.
+  function countUnansweredQuestions() {
+    var unanswered = 0;
+    for (var i = 0; i < examState.questions.length; i++) {
+      if (!isQuestionAnswered(i)) {
+        unanswered += 1;
+      }
+    }
+    return unanswered;
+  }
+
+  // Computes whole remaining seconds until examState.endTime.
+  // Receives: nothing.
+  // Returns: non-negative integer number of seconds remaining.
+  function getRemainingSeconds() {
+    if (typeof examState.endTime !== 'number') {
+      return 0;
+    }
+
+    var remainingMs = examState.endTime - Date.now();
+    if (remainingMs <= 0) {
+      return 0;
+    }
+
+    return Math.ceil(remainingMs / MS_PER_SECOND);
+  }
+
+  // Formats a non-negative integer into two digits with a leading zero when needed.
+  // Receives: num (number).
+  // Returns: two-character string.
+  function padTwoDigits(num) {
+    if (num < 10) {
+      return '0' + num;
+    }
+    return String(num);
+  }
+
+  // Formats a count of seconds as 'mm:ss'.
+  // Receives: totalSeconds (non-negative integer).
+  // Returns: formatted timer string.
+  function formatTime(totalSeconds) {
+    var safeSeconds = totalSeconds;
+    if (safeSeconds < 0) {
+      safeSeconds = 0;
+    }
+
+    var mins = Math.floor(safeSeconds / SECONDS_PER_MINUTE);
+    var secs = safeSeconds % SECONDS_PER_MINUTE;
+    return padTwoDigits(mins) + ':' + padTwoDigits(secs);
+  }
+
+  // Checks whether the browser URL hash currently points to the exam route.
+  // Receives: nothing.
+  // Returns: true if on #exam (or when location is unavailable in unit tests), else false.
+  function isExamRouteActive() {
+    if (typeof window === 'undefined' || !window.location) {
+      return true;
+    }
+    var hash = window.location.hash;
+    if (!hash) {
+      return true;
+    }
+    return hash.slice(1) === EXAM_ROUTE;
+  }
+
+  // Stops the active countdown interval if one is running.
+  // Receives: nothing.
+  // Returns: nothing.
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  // Ensures leaving #exam clears the active interval so no stray timer keeps running.
+  // Receives: nothing.
+  // Returns: nothing.
+  function ensureHashStopListener() {
+    if (hashListenerAttached || typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+      return;
+    }
+
+    hashListenerAttached = true;
+    window.addEventListener('hashchange', function () {
+      if (!isExamRouteActive()) {
+        stopTimer();
+      }
+    });
+  }
+
+  // Updates the visible countdown timer and triggers auto-submit when time reaches 0.
+  // Receives: rootEl (exam container DOM element).
+  // Returns: nothing.
+  function updateTimerDisplay(rootEl) {
+    var remaining = getRemainingSeconds();
+
+    if (rootEl) {
+      var timerEl = rootEl.querySelector('#' + ID_TIMER);
+      if (timerEl) {
+        timerEl.textContent = formatTime(remaining);
+        if (remaining <= LOW_TIME_SECONDS) {
+          timerEl.classList.add(CLASS_LOW_TIME);
+        } else {
+          timerEl.classList.remove(CLASS_LOW_TIME);
+        }
+      }
+    }
+
+    if (remaining <= 0) {
+      stopTimer();
+      submitExam(rootEl);
+    }
+  }
+
+  // Starts a single 1-second countdown interval tied to rootEl and the #exam route.
+  // Receives: rootEl (exam container DOM element).
+  // Returns: nothing.
+  function startTimer(rootEl) {
+    stopTimer();
+    ensureHashStopListener();
+    updateTimerDisplay(rootEl);
+
+    if (!examState.started) {
+      return;
+    }
+
+    timerId = setInterval(function () {
+      if (!examState.started || !isExamRouteActive()) {
+        stopTimer();
+        return;
+      }
+      if (rootEl && rootEl.isConnected === false) {
+        stopTimer();
+        return;
+      }
+      updateTimerDisplay(rootEl);
+    }, TIMER_INTERVAL_MS);
+  }
+
   // Builds the HTML for one summary stat box on the exam start screen.
   // Receives: label (string), value (string).
   // Returns: HTML string for the stat box.
@@ -268,6 +679,18 @@
         '<div class="' + CLASS_EXAM_ACTIONS + '">' +
           '<button type="button" class="' + CLASS_EXAM_BTN + '" id="' + ID_START_BTN + '">' + escapeHtml(BTN_START_LABEL) + '</button>' +
         '</div>' +
+      '</section>'
+    );
+  }
+
+  // Builds the placeholder HTML shown right after submitting the exam.
+  // Receives: nothing.
+  // Returns: submitted status HTML string.
+  function buildSubmittedScreenHtml() {
+    return (
+      '<section class="' + CLASS_EXAM_CARD + '">' +
+        '<div class="mono">Exam Complete</div>' +
+        '<p class="' + CLASS_EXAM_STATUS + '">' + escapeHtml(SUBMITTED_MSG) + '</p>' +
       '</section>'
     );
   }
@@ -400,7 +823,7 @@
     );
   }
 
-  // Builds the full HTML for the active single-question exam screen.
+  // Builds the full HTML for the active single-question exam screen with timer and Submit button.
   // Receives: nothing (reads examState).
   // Returns: complete HTML string for the current question and palette.
   function buildQuestionScreenHtml() {
@@ -412,6 +835,12 @@
     var index = examState.currentIndex;
     var q = examState.questions[index];
     var isFlagged = isQuestionFlagged(index);
+    var remainingSeconds = getRemainingSeconds();
+
+    var timerClass = CLASS_EXAM_TIMER;
+    if (remainingSeconds <= LOW_TIME_SECONDS) {
+      timerClass += ' ' + CLASS_LOW_TIME;
+    }
 
     var flagClass = CLASS_EXAM_FLAG_BTN;
     var flagLabel = BTN_FLAG_LABEL;
@@ -438,16 +867,22 @@
       '<section class="' + CLASS_EXAM_CARD + '">' +
         '<div class="' + CLASS_EXAM_TOP + '">' +
           '<div class="' + CLASS_EXAM_PROGRESS + '">' + escapeHtml(progressText) + '</div>' +
-          '<button type="button" id="' + ID_FLAG_BTN + '" class="' + flagClass + '" aria-pressed="' + flagPressed + '">' +
-            escapeHtml(flagLabel) +
-          '</button>' +
+          '<div class="' + CLASS_EXAM_TOP_RIGHT + '">' +
+            '<span id="' + ID_TIMER + '" class="' + timerClass + '" aria-label="Time remaining">' + escapeHtml(formatTime(remainingSeconds)) + '</span>' +
+            '<button type="button" id="' + ID_FLAG_BTN + '" class="' + flagClass + '" aria-pressed="' + flagPressed + '">' +
+              escapeHtml(flagLabel) +
+            '</button>' +
+          '</div>' +
         '</div>' +
         buildExhibitHtml(q) +
         '<div class="' + CLASS_EXAM_QUESTION + '">' + escapeHtml(q.q) + '</div>' +
         buildAnswerAreaHtml(q, index) +
         '<div class="' + CLASS_EXAM_NAV + '">' +
-          '<button type="button" id="' + ID_PREV_BTN + '" class="btn g"' + prevDisabled + '>' + escapeHtml(BTN_PREV_LABEL) + '</button>' +
-          '<button type="button" id="' + ID_NEXT_BTN + '" class="btn"' + nextDisabled + '>' + escapeHtml(BTN_NEXT_LABEL) + '</button>' +
+          '<div class="' + CLASS_EXAM_NAV_STEP + '">' +
+            '<button type="button" id="' + ID_PREV_BTN + '" class="btn g"' + prevDisabled + '>' + escapeHtml(BTN_PREV_LABEL) + '</button>' +
+            '<button type="button" id="' + ID_NEXT_BTN + '" class="btn g"' + nextDisabled + '>' + escapeHtml(BTN_NEXT_LABEL) + '</button>' +
+          '</div>' +
+          '<button type="button" id="' + ID_SUBMIT_BTN + '" class="' + CLASS_EXAM_SUBMIT_BTN + '">' + escapeHtml(BTN_SUBMIT_LABEL) + '</button>' +
         '</div>' +
         buildPaletteHtml(total, index) +
       '</section>'
@@ -480,7 +915,7 @@
     }
   }
 
-  // Saves the selected MCQ option index into examState.answers and updates selection UI.
+  // Saves the selected MCQ option index into examState.answers, persists draft, and updates UI.
   // Receives: rootEl (exam container), clickedBtn (button element).
   // Returns: nothing.
   function handleMcqSelect(rootEl, clickedBtn) {
@@ -492,6 +927,7 @@
 
     var qIndex = examState.currentIndex;
     examState.answers[qIndex] = optIndex;
+    saveDraft();
 
     var allButtons = rootEl.querySelectorAll('.' + CLASS_MCQ_OPT);
     for (var i = 0; i < allButtons.length; i++) {
@@ -508,22 +944,24 @@
     updatePaletteButtonState(rootEl, qIndex);
   }
 
-  // Saves the typed text answer into examState.answers and updates palette state.
+  // Saves the typed text answer into examState.answers, persists draft, and updates palette state.
   // Receives: rootEl (exam container), inputEl (text input element).
   // Returns: nothing.
   function handleTextInput(rootEl, inputEl) {
     var qIndex = examState.currentIndex;
     examState.answers[qIndex] = inputEl.value;
+    saveDraft();
     updatePaletteButtonState(rootEl, qIndex);
   }
 
-  // Toggles the flagged state for the current question in examState.flags.
+  // Toggles the flagged state for the current question and persists the draft.
   // Receives: rootEl (exam container), flagBtn (flag toggle button element).
   // Returns: nothing.
   function handleFlagToggle(rootEl, flagBtn) {
     var qIndex = examState.currentIndex;
     var nextFlagged = !isQuestionFlagged(qIndex);
     examState.flags[qIndex] = nextFlagged;
+    saveDraft();
 
     if (nextFlagged) {
       flagBtn.classList.add(CLASS_FLAGGED);
@@ -538,7 +976,7 @@
     updatePaletteButtonState(rootEl, qIndex);
   }
 
-  // Navigates to a valid question index and re-renders the question screen.
+  // Navigates to a valid question index, persists the draft, and re-renders the screen.
   // Receives: rootEl (exam container), targetIndex (0-based question index).
   // Returns: nothing.
   function goToQuestion(rootEl, targetIndex) {
@@ -547,10 +985,49 @@
     }
 
     examState.currentIndex = targetIndex;
+    saveDraft();
     renderExam(rootEl);
   }
 
-  // Attaches listeners for MCQ choices, text input, Flag, Prev/Next, and palette buttons.
+  // Asks the student to confirm manual submission, showing the number of unanswered questions.
+  // Receives: nothing.
+  // Returns: true if confirmed, otherwise false.
+  function confirmSubmit() {
+    var unanswered = countUnansweredQuestions();
+    var message = '';
+
+    if (unanswered === 0) {
+      message = 'All questions are answered. Submit exam now?';
+    } else if (unanswered === 1) {
+      message = 'You have 1 unanswered question. Submit exam now?';
+    } else {
+      message = 'You have ' + unanswered + ' unanswered questions. Submit exam now?';
+    }
+
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      return window.confirm(message);
+    }
+    return true;
+  }
+
+  // Stops the timer, clears the saved draft, resets state, and shows the submitted placeholder.
+  // Receives: rootEl (optional exam container DOM element).
+  // Returns: nothing.
+  function submitExam(rootEl) {
+    stopTimer();
+    clearDraft();
+    resetExamState();
+
+    var targetEl = rootEl;
+    if (!targetEl && typeof document !== 'undefined') {
+      targetEl = document.getElementById(ID_EXAM_ROOT);
+    }
+    if (targetEl) {
+      targetEl.innerHTML = buildSubmittedScreenHtml();
+    }
+  }
+
+  // Attaches listeners for MCQ choices, text input, Flag, Prev/Next, Submit, and palette buttons.
   // Receives: rootEl (exam container).
   // Returns: nothing.
   function attachQuestionHandlers(rootEl) {
@@ -595,6 +1072,15 @@
       });
     }
 
+    var submitBtn = rootEl.querySelector('#' + ID_SUBMIT_BTN);
+    if (submitBtn) {
+      submitBtn.addEventListener('click', function () {
+        if (confirmSubmit()) {
+          submitExam(rootEl);
+        }
+      });
+    }
+
     var paletteButtons = rootEl.querySelectorAll('.' + CLASS_EXAM_PALETTE_BTN);
     for (var j = 0; j < paletteButtons.length; j++) {
       (function (pBtn) {
@@ -608,17 +1094,19 @@
     }
   }
 
-  // Starts a new exam session by picking questions into examState and re-rendering.
+  // Starts a new exam session with an end timestamp, saves the initial draft, and renders.
   // Receives: rootEl (DOM element hosting the exam view).
   // Returns: nothing.
   function startExam(rootEl) {
     examState.questions = pickQuestions(QUESTION_COUNT);
+    examState.ownerEmail = getCurrentUserEmail();
     examState.currentIndex = 0;
     examState.answers = {};
     examState.flags = {};
-    examState.endTime = null;
+    examState.endTime = Date.now() + DURATION_MIN * SECONDS_PER_MINUTE * MS_PER_SECOND;
     examState.started = true;
 
+    saveDraft();
     renderExam(rootEl);
   }
 
@@ -640,7 +1128,7 @@
     });
   }
 
-  // Renders the exam start screen or the active question screen into rootEl.
+  // Renders the start screen, restored/active question screen, or auto-submits expired drafts.
   // Receives: rootEl (main container DOM element passed by the router).
   // Returns: nothing.
   function renderExam(rootEl) {
@@ -648,12 +1136,29 @@
       return;
     }
 
+    var activeUser = getCurrentUserEmail();
+    if (examState.started && examState.ownerEmail !== activeUser) {
+      stopTimer();
+      resetExamState();
+    }
+
+    if (!examState.started) {
+      restoreDraftIntoState();
+    }
+
     if (examState.started) {
+      if (getRemainingSeconds() <= 0) {
+        submitExam(rootEl);
+        return;
+      }
+
       rootEl.innerHTML = buildQuestionScreenHtml();
       attachQuestionHandlers(rootEl);
+      startTimer(rootEl);
       return;
     }
 
+    stopTimer();
     rootEl.innerHTML = buildStartScreenHtml();
     attachStartHandler(rootEl);
   }
@@ -662,7 +1167,8 @@
   if (typeof window !== 'undefined') {
     window.Exam = {
       render: renderExam,
-      pickQuestions: pickQuestions
+      pickQuestions: pickQuestions,
+      submitExam: submitExam
     };
   }
 })();
