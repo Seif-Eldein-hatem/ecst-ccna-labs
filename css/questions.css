@@ -424,3 +424,30 @@ pre.exhibit.mono {
     flex: 1 1 120px;
   }
 }
+
+/* ===== Exam result and review (B3d) ===== */
+.exam-verdict { font-size: 2rem; margin: 8px 0 4px; letter-spacing: 0.04em; }
+.exam-verdict.exam-pass { color: #3ecf8e; }
+.exam-verdict.exam-fail { color: #ff5d5d; }
+
+.exam-review { margin-top: 28px; display: grid; gap: 12px; }
+.exam-review-item {
+  padding: 14px 16px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-left-width: 4px;
+  border-radius: 12px;
+}
+.exam-review-right { border-left-color: #3ecf8e; }
+.exam-review-miss { border-left-color: #ff5d5d; }
+.exam-review-head { margin-bottom: 8px; }
+.exam-review-line { margin-top: 8px; overflow-wrap: anywhere; }
+.exam-review-label { display: block; font-size: 0.75rem; opacity: 0.6; margin-bottom: 2px; }
+.exam-review-explain {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.12);
+  font-size: 0.9rem;
+}
+.exam-review-item .exhibit { max-width: 100%; overflow-x: auto; }
+
