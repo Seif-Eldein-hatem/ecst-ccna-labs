@@ -13,8 +13,9 @@ const $ = id => document.getElementById(id);
 function toast(t) {
   const d = document.createElement('div');
   d.className = 'toast';
+  d.setAttribute('role', 'status');
   d.textContent = t;
-  document.body.appendChild(d);
+  ($('toast-container') || document.body).appendChild(d);
   setTimeout(() => d.remove(), 1800);
 }
 
@@ -22,7 +23,7 @@ function header(h) {
   const a = S.me && S.me.role === 'admin';
   return `<header><img src="${LOGO}" alt="ECST"><span class="mono">CCNA Challenge Labs</span><nav>
 <a href="#path" class="${h === 'path' || h.startsWith('room') ? 'on' : ''}">Path</a><a href="#board" class="${h === 'board' ? 'on' : ''}">Leaderboard</a>${!a ? `<a href="#exam" class="${h === 'exam' ? 'on' : ''}">Exam</a>` : ''}${a ? `<a href="#admin" class="${h === 'admin' ? 'on' : ''}">Admin</a>` : ''}
-<span class="header-user"><div class="user-name">${e(S.me.name)}</div><div class="mono user-role">${a ? 'Supervisor' : 'Student'}</div></span><a onclick="out()">Log out</a></nav></header>`;
+<span class="header-user"><div class="user-name">${e(S.me.name)}</div><div class="mono user-role">${a ? 'Supervisor' : 'Student'}</div></span><button type="button" class="nav-link-btn" onclick="out()">Log out</button></nav></header>`;
 }
 
 function draw(opts) {
@@ -47,7 +48,7 @@ function draw(opts) {
   } else if (h === 'admin') {
     content = admin();
   } else if (h === 'exam') {
-    content = '<main id="exam-root"><div class="card"><h2>Exam Mode</h2><p class="text-mut mt-8">Exam mode is coming soon</p></div></main>';
+    content = '<main id="exam-root" tabindex="-1"><div class="card"><h2>Exam Mode</h2><p class="text-mut mt-8">Exam mode is coming soon</p></div></main>';
   } else if (h.startsWith('room-')) {
     content = room(h.slice(5));
   } else {

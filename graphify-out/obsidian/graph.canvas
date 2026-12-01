@@ -1,0 +1,1367 @@
+{
+  "nodes": [
+    {
+      "id": "g0",
+      "type": "group",
+      "label": "Store Core (get/save/points/progress)",
+      "x": 0,
+      "y": 0,
+      "width": 880,
+      "height": 520,
+      "color": "1"
+    },
+    {
+      "id": "n_js_store_d",
+      "type": "file",
+      "file": "D.md",
+      "x": 20,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_cleared",
+      "type": "file",
+      "file": "cleared().md",
+      "x": 220,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_done",
+      "type": "file",
+      "file": "done().md",
+      "x": 420,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_exportbackup",
+      "type": "file",
+      "file": "exportBackup().md",
+      "x": 620,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_get",
+      "type": "file",
+      "file": "get().md",
+      "x": 20,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_issolved",
+      "type": "file",
+      "file": "isSolved().md",
+      "x": 220,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_pts",
+      "type": "file",
+      "file": "pts().md",
+      "x": 420,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_register",
+      "type": "file",
+      "file": "register().md",
+      "x": 620,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_roomcleared",
+      "type": "file",
+      "file": "roomCleared().md",
+      "x": 20,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store",
+      "type": "file",
+      "file": "store.js.md",
+      "x": 220,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_total",
+      "type": "file",
+      "file": "total().md",
+      "x": 420,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_unlocked",
+      "type": "file",
+      "file": "unlocked().md",
+      "x": 620,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_userpoints",
+      "type": "file",
+      "file": "userPoints().md",
+      "x": 20,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": "Documentation & Contracts",
+      "x": 960,
+      "y": 0,
+      "width": 880,
+      "height": 420,
+      "color": "2"
+    },
+    {
+      "id": "n_readme_auth",
+      "type": "file",
+      "file": "Authentication (studentadmin).md",
+      "x": 980,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_contract_norm",
+      "type": "file",
+      "file": "Cisco Command Normalization (Norm.ios).md",
+      "x": 1180,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_project_overview",
+      "type": "file",
+      "file": "ECST CCNA Challenge Labs.md",
+      "x": 1380,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_parts",
+      "type": "file",
+      "file": "Parts A-F Distribution.md",
+      "x": 1580,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_architecture",
+      "type": "file",
+      "file": "Project Architecture.md",
+      "x": 980,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_contract_question_types",
+      "type": "file",
+      "file": "QuestionTypes Registry.md",
+      "x": 1180,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_contract_room_question",
+      "type": "file",
+      "file": "Room & Question Schema.md",
+      "x": 1380,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_contract_seed_data",
+      "type": "file",
+      "file": "SEED Data Format.md",
+      "x": 1580,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_seed_data",
+      "type": "file",
+      "file": "SEED Rooms Data (21 rooms).md",
+      "x": 980,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_index_scripts",
+      "type": "file",
+      "file": "Script Loading Order.md",
+      "x": 1180,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_test_suite",
+      "type": "file",
+      "file": "Test Suite (tests.html).md",
+      "x": 1380,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_index_entry",
+      "type": "file",
+      "file": "index.html (Entry Point).md",
+      "x": 1580,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": "Self-Contained App Views (auth/path/room/admin)",
+      "x": 1920,
+      "y": 0,
+      "width": 660,
+      "height": 420,
+      "color": "3"
+    },
+    {
+      "id": "n_admin_panel",
+      "type": "file",
+      "file": "Admin Panel (CRUD rooms, view results).md",
+      "x": 1940,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_auth_logic",
+      "type": "file",
+      "file": "Auth Logic (loginregout).md",
+      "x": 2140,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_router",
+      "type": "file",
+      "file": "Hash-based Router (drawhashchange).md",
+      "x": 2340,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_leaderboard",
+      "type": "file",
+      "file": "Leaderboard.md",
+      "x": 1940,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_path_view",
+      "type": "file",
+      "file": "Path View (rooms progress).md",
+      "x": 2140,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_room_view",
+      "type": "file",
+      "file": "Room View (questions + grading).md",
+      "x": 2340,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_selfcontained_app",
+      "type": "file",
+      "file": "Self-Contained App (ECST_CCNA_Challenge_Labs.html).md",
+      "x": 1940,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g3",
+      "type": "group",
+      "label": "Admin Module (js/admin.js)",
+      "x": 2660,
+      "y": 0,
+      "width": 660,
+      "height": 420,
+      "color": "4"
+    },
+    {
+      "id": "n_js_admin_admin",
+      "type": "file",
+      "file": "admin().md",
+      "x": 2680,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_admin",
+      "type": "file",
+      "file": "admin.js.md",
+      "x": 2880,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_admin_board",
+      "type": "file",
+      "file": "board().md",
+      "x": 3080,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_admin_del",
+      "type": "file",
+      "file": "del().md",
+      "x": 2680,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_admin_edt",
+      "type": "file",
+      "file": "edt().md",
+      "x": 2880,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_admin_mv",
+      "type": "file",
+      "file": "mv().md",
+      "x": 3080,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_admin_sv",
+      "type": "file",
+      "file": "sv().md",
+      "x": 2680,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g4",
+      "type": "group",
+      "label": "Rooms Module (js/rooms.js)",
+      "x": 3400,
+      "y": 0,
+      "width": 660,
+      "height": 420,
+      "color": "5"
+    },
+    {
+      "id": "n_js_rooms_nm",
+      "type": "file",
+      "file": "NM().md",
+      "x": 3420,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_rooms_ans",
+      "type": "file",
+      "file": "ans().md",
+      "x": 3620,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_rooms_check",
+      "type": "file",
+      "file": "check().md",
+      "x": 3820,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_rooms_path",
+      "type": "file",
+      "file": "path().md",
+      "x": 3420,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_rooms_render",
+      "type": "file",
+      "file": "render().md",
+      "x": 3620,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_rooms_room",
+      "type": "file",
+      "file": "room().md",
+      "x": 3820,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_rooms",
+      "type": "file",
+      "file": "rooms.js.md",
+      "x": 3420,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g5",
+      "type": "group",
+      "label": "State & Storage Contracts",
+      "x": 0,
+      "y": 600,
+      "width": 660,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_contract_exam",
+      "type": "file",
+      "file": "Exam Contract.md",
+      "x": 20,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_contract_store_api",
+      "type": "file",
+      "file": "Store API.md",
+      "x": 220,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_contract_save_room",
+      "type": "file",
+      "file": "Store.saveRoom Logic.md",
+      "x": 420,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_test_storage",
+      "type": "file",
+      "file": "Test Storage Key (ecst_test).md",
+      "x": 20,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_storage",
+      "type": "file",
+      "file": "localStorage (ecst_v4).md",
+      "x": 220,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_contract_state",
+      "type": "file",
+      "file": "localStorage State Schema.md",
+      "x": 420,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g6",
+      "type": "group",
+      "label": "Store Mutations (saveRoom/import/reset)",
+      "x": 960,
+      "y": 600,
+      "width": 660,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_js_store_deleteroom",
+      "type": "file",
+      "file": "deleteRoom().md",
+      "x": 980,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_importbackup",
+      "type": "file",
+      "file": "importBackup().md",
+      "x": 1180,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_marksolved",
+      "type": "file",
+      "file": "markSolved().md",
+      "x": 1380,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_resetstudent",
+      "type": "file",
+      "file": "resetStudent().md",
+      "x": 980,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_save",
+      "type": "file",
+      "file": "save().md",
+      "x": 1180,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_saveroom",
+      "type": "file",
+      "file": "saveRoom().md",
+      "x": 1380,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g7",
+      "type": "group",
+      "label": "App Router & UI (js/app.js)",
+      "x": 1920,
+      "y": 600,
+      "width": 660,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_js_app",
+      "type": "file",
+      "file": "app.js.md",
+      "x": 1940,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_app_draw",
+      "type": "file",
+      "file": "draw().md",
+      "x": 2140,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_app_e",
+      "type": "file",
+      "file": "e().md",
+      "x": 2340,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_app_header",
+      "type": "file",
+      "file": "header().md",
+      "x": 1940,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_app_toast",
+      "type": "file",
+      "file": "toast().md",
+      "x": 2140,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g8",
+      "type": "group",
+      "label": "Auth Module (js/auth.js)",
+      "x": 2660,
+      "y": 600,
+      "width": 660,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_js_auth_auth",
+      "type": "file",
+      "file": "auth().md",
+      "x": 2680,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_auth",
+      "type": "file",
+      "file": "auth.js.md",
+      "x": 2880,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_auth_login",
+      "type": "file",
+      "file": "login().md",
+      "x": 3080,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_auth_out",
+      "type": "file",
+      "file": "out().md",
+      "x": 2680,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_auth_reg",
+      "type": "file",
+      "file": "reg().md",
+      "x": 2880,
+      "y": 760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g9",
+      "type": "group",
+      "label": "Store Load/Reset",
+      "x": 3400,
+      "y": 600,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_js_store_load",
+      "type": "file",
+      "file": "load().md",
+      "x": 3420,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_js_store_resetall",
+      "type": "file",
+      "file": "resetAll().md",
+      "x": 3620,
+      "y": 680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g10",
+      "type": "group",
+      "label": "Data Core (data/core.js)",
+      "x": 0,
+      "y": 1080,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_data_core",
+      "type": "file",
+      "file": "core.js.md",
+      "x": 20,
+      "y": 1160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g11",
+      "type": "group",
+      "label": "Data Dev Demo (data/dev-demo.js)",
+      "x": 960,
+      "y": 1080,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_data_dev_demo",
+      "type": "file",
+      "file": "dev-demo.js.md",
+      "x": 980,
+      "y": 1160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g12",
+      "type": "group",
+      "label": "Data Scenarios (data/scenarios.js)",
+      "x": 1920,
+      "y": 1080,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_data_scenarios",
+      "type": "file",
+      "file": "scenarios.js.md",
+      "x": 1940,
+      "y": 1160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g13",
+      "type": "group",
+      "label": "Data Terminal Demo (data/terminal-demo.js)",
+      "x": 2660,
+      "y": 1080,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_data_terminal_demo",
+      "type": "file",
+      "file": "terminal-demo.js.md",
+      "x": 2680,
+      "y": 1160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g14",
+      "type": "group",
+      "label": "Exam Module (js/exam.js)",
+      "x": 3400,
+      "y": 1080,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_js_exam",
+      "type": "file",
+      "file": "exam.js.md",
+      "x": 3420,
+      "y": 1160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g15",
+      "type": "group",
+      "label": "Questions Module (js/questions.js)",
+      "x": 0,
+      "y": 1560,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_js_questions",
+      "type": "file",
+      "file": "questions.js.md",
+      "x": 20,
+      "y": 1640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g16",
+      "type": "group",
+      "label": "Terminal Module (js/terminal.js)",
+      "x": 960,
+      "y": 1560,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_js_terminal",
+      "type": "file",
+      "file": "terminal.js.md",
+      "x": 980,
+      "y": 1640,
+      "width": 180,
+      "height": 60
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_js_admin_js_admin_admin",
+      "fromNode": "n_js_admin",
+      "toNode": "n_js_admin_admin",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_admin_js_admin_board",
+      "fromNode": "n_js_admin",
+      "toNode": "n_js_admin_board",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_admin_js_admin_del",
+      "fromNode": "n_js_admin",
+      "toNode": "n_js_admin_del",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_admin_js_admin_edt",
+      "fromNode": "n_js_admin",
+      "toNode": "n_js_admin_edt",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_admin_js_admin_mv",
+      "fromNode": "n_js_admin",
+      "toNode": "n_js_admin_mv",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_admin_js_admin_sv",
+      "fromNode": "n_js_admin",
+      "toNode": "n_js_admin_sv",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_app_js_app_draw",
+      "fromNode": "n_js_app",
+      "toNode": "n_js_app_draw",
+      "label": "indirect_call [INFERRED]"
+    },
+    {
+      "id": "e_js_app_js_app_e",
+      "fromNode": "n_js_app",
+      "toNode": "n_js_app_e",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_app_js_app_header",
+      "fromNode": "n_js_app",
+      "toNode": "n_js_app_header",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_app_js_app_toast",
+      "fromNode": "n_js_app",
+      "toNode": "n_js_app_toast",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_app_header_js_app_e",
+      "fromNode": "n_js_app_header",
+      "toNode": "n_js_app_e",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_app_draw_js_app_toast",
+      "fromNode": "n_js_app_draw",
+      "toNode": "n_js_app_toast",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_app_draw_js_app_header",
+      "fromNode": "n_js_app_draw",
+      "toNode": "n_js_app_header",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_app_draw_js_app_draw",
+      "fromNode": "n_js_app_draw",
+      "toNode": "n_js_app_draw",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_auth_js_auth_auth",
+      "fromNode": "n_js_auth",
+      "toNode": "n_js_auth_auth",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_auth_js_auth_login",
+      "fromNode": "n_js_auth",
+      "toNode": "n_js_auth_login",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_auth_js_auth_out",
+      "fromNode": "n_js_auth",
+      "toNode": "n_js_auth_out",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_auth_js_auth_reg",
+      "fromNode": "n_js_auth",
+      "toNode": "n_js_auth_reg",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_rooms_js_rooms_ans",
+      "fromNode": "n_js_rooms",
+      "toNode": "n_js_rooms_ans",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_rooms_js_rooms_check",
+      "fromNode": "n_js_rooms",
+      "toNode": "n_js_rooms_check",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_rooms_js_rooms_nm",
+      "fromNode": "n_js_rooms",
+      "toNode": "n_js_rooms_nm",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_rooms_js_rooms_path",
+      "fromNode": "n_js_rooms",
+      "toNode": "n_js_rooms_path",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_rooms_js_rooms_render",
+      "fromNode": "n_js_rooms",
+      "toNode": "n_js_rooms_render",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_rooms_js_rooms_room",
+      "fromNode": "n_js_rooms",
+      "toNode": "n_js_rooms_room",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_rooms_check_js_rooms_nm",
+      "fromNode": "n_js_rooms_check",
+      "toNode": "n_js_rooms_nm",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_cleared",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_cleared",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_d",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_d",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_deleteroom",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_deleteroom",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_done",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_done",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_exportbackup",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_exportbackup",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_get",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_get",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_importbackup",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_importbackup",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_issolved",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_issolved",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_load",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_load",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_marksolved",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_marksolved",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_pts",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_pts",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_register",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_register",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_resetall",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_resetall",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_resetstudent",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_resetstudent",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_roomcleared",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_roomcleared",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_save",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_save",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_saveroom",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_saveroom",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_total",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_total",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_unlocked",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_unlocked",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_js_store_userpoints",
+      "fromNode": "n_js_store",
+      "toNode": "n_js_store_userpoints",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_deleteroom_js_store_save",
+      "fromNode": "n_js_store_deleteroom",
+      "toNode": "n_js_store_save",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_importbackup_js_store_save",
+      "fromNode": "n_js_store_importbackup",
+      "toNode": "n_js_store_save",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_load_js_store_save",
+      "fromNode": "n_js_store_load",
+      "toNode": "n_js_store_save",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_marksolved_js_store_save",
+      "fromNode": "n_js_store_marksolved",
+      "toNode": "n_js_store_save",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_resetall_js_store_save",
+      "fromNode": "n_js_store_resetall",
+      "toNode": "n_js_store_save",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_resetstudent_js_store_save",
+      "fromNode": "n_js_store_resetstudent",
+      "toNode": "n_js_store_save",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_save_js_store_save",
+      "fromNode": "n_js_store_save",
+      "toNode": "n_js_store_save",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_saveroom_js_store_save",
+      "fromNode": "n_js_store_saveroom",
+      "toNode": "n_js_store_save",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_load_js_store_load",
+      "fromNode": "n_js_store_load",
+      "toNode": "n_js_store_load",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_resetall_js_store_load",
+      "fromNode": "n_js_store_resetall",
+      "toNode": "n_js_store_load",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_js_store_unlocked_js_store_cleared",
+      "fromNode": "n_js_store_unlocked",
+      "toNode": "n_js_store_cleared",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_readme_project_overview_readme_architecture",
+      "fromNode": "n_readme_project_overview",
+      "toNode": "n_readme_architecture",
+      "label": "describes [EXTRACTED]"
+    },
+    {
+      "id": "e_readme_project_overview_readme_auth",
+      "fromNode": "n_readme_project_overview",
+      "toNode": "n_readme_auth",
+      "label": "has [EXTRACTED]"
+    },
+    {
+      "id": "e_readme_project_overview_readme_storage",
+      "fromNode": "n_readme_project_overview",
+      "toNode": "n_readme_storage",
+      "label": "uses [EXTRACTED]"
+    },
+    {
+      "id": "e_test_suite_readme_project_overview",
+      "fromNode": "n_test_suite",
+      "toNode": "n_readme_project_overview",
+      "label": "tests [EXTRACTED]"
+    },
+    {
+      "id": "e_readme_architecture_contract_room_question",
+      "fromNode": "n_readme_architecture",
+      "toNode": "n_contract_room_question",
+      "label": "references [EXTRACTED]"
+    },
+    {
+      "id": "e_readme_architecture_index_entry",
+      "fromNode": "n_readme_architecture",
+      "toNode": "n_index_entry",
+      "label": "references [EXTRACTED]"
+    },
+    {
+      "id": "e_readme_architecture_readme_parts",
+      "fromNode": "n_readme_architecture",
+      "toNode": "n_readme_parts",
+      "label": "defines [EXTRACTED]"
+    },
+    {
+      "id": "e_contract_state_readme_storage",
+      "fromNode": "n_contract_state",
+      "toNode": "n_readme_storage",
+      "label": "details [INFERRED]"
+    },
+    {
+      "id": "e_test_storage_readme_storage",
+      "fromNode": "n_test_storage",
+      "toNode": "n_readme_storage",
+      "label": "isolated_from [EXTRACTED]"
+    },
+    {
+      "id": "e_contract_room_question_contract_question_types",
+      "fromNode": "n_contract_room_question",
+      "toNode": "n_contract_question_types",
+      "label": "uses [EXTRACTED]"
+    },
+    {
+      "id": "e_contract_room_question_contract_seed_data",
+      "fromNode": "n_contract_room_question",
+      "toNode": "n_contract_seed_data",
+      "label": "defines [EXTRACTED]"
+    },
+    {
+      "id": "e_seed_data_contract_seed_data",
+      "fromNode": "n_seed_data",
+      "toNode": "n_contract_seed_data",
+      "label": "implements [EXTRACTED]"
+    },
+    {
+      "id": "e_contract_store_api_contract_state",
+      "fromNode": "n_contract_store_api",
+      "toNode": "n_contract_state",
+      "label": "manages [EXTRACTED]"
+    },
+    {
+      "id": "e_contract_exam_contract_store_api",
+      "fromNode": "n_contract_exam",
+      "toNode": "n_contract_store_api",
+      "label": "extends [EXTRACTED]"
+    },
+    {
+      "id": "e_contract_save_room_contract_store_api",
+      "fromNode": "n_contract_save_room",
+      "toNode": "n_contract_store_api",
+      "label": "part_of [EXTRACTED]"
+    },
+    {
+      "id": "e_contract_norm_contract_question_types",
+      "fromNode": "n_contract_norm",
+      "toNode": "n_contract_question_types",
+      "label": "used_by [EXTRACTED]"
+    },
+    {
+      "id": "e_index_entry_index_scripts",
+      "fromNode": "n_index_entry",
+      "toNode": "n_index_scripts",
+      "label": "loads [EXTRACTED]"
+    },
+    {
+      "id": "e_index_scripts_selfcontained_app",
+      "fromNode": "n_index_scripts",
+      "toNode": "n_selfcontained_app",
+      "label": "equivalent_to [INFERRED]"
+    },
+    {
+      "id": "e_selfcontained_app_admin_panel",
+      "fromNode": "n_selfcontained_app",
+      "toNode": "n_admin_panel",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_selfcontained_app_auth_logic",
+      "fromNode": "n_selfcontained_app",
+      "toNode": "n_auth_logic",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_selfcontained_app_leaderboard",
+      "fromNode": "n_selfcontained_app",
+      "toNode": "n_leaderboard",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_selfcontained_app_path_view",
+      "fromNode": "n_selfcontained_app",
+      "toNode": "n_path_view",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_selfcontained_app_room_view",
+      "fromNode": "n_selfcontained_app",
+      "toNode": "n_room_view",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_selfcontained_app_router",
+      "fromNode": "n_selfcontained_app",
+      "toNode": "n_router",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_router_path_view",
+      "fromNode": "n_router",
+      "toNode": "n_path_view",
+      "label": "routes_to [EXTRACTED]"
+    },
+    {
+      "id": "e_router_room_view",
+      "fromNode": "n_router",
+      "toNode": "n_room_view",
+      "label": "routes_to [EXTRACTED]"
+    },
+    {
+      "id": "e_router_admin_panel",
+      "fromNode": "n_router",
+      "toNode": "n_admin_panel",
+      "label": "routes_to [EXTRACTED]"
+    }
+  ]
+}
