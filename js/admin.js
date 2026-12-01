@@ -235,7 +235,7 @@ function board() {
 
   const meEmail = S.me && S.me.email;
 
-  return `<main>
+  return `<main id="main-content" tabindex="-1">
     <h1>Leaderboard</h1>
     <div class="card scroll mt-24">
       <table>
@@ -277,7 +277,7 @@ function admin() {
 
   const filteredStudents = getFilteredAndSortedStudents();
 
-  let h = `<main>
+  let h = `<main id="main-content" tabindex="-1">
     <div class="admin-header-row">
       <div>
         <h1>Admin</h1>
@@ -304,18 +304,18 @@ function admin() {
 
     h += `<div class="card mt-16">
       <h3>${edit >= 0 ? 'Edit Room' : 'New Room'}</h3>
-      <label>Title</label>
+      <label for="et">Title</label>
       <input id="et" value="${escHtml(r.title)}" placeholder="Room title">
-      <label>Category</label>
+      <label for="ec">Category</label>
       <input id="ec" value="${escHtml(r.cat)}" placeholder="Category">
-      <label>Difficulty</label>
+      <label for="ed">Difficulty</label>
       <select id="ed">${D.map(d => `<option ${d === r.diff ? 'selected' : ''}>${d}</option>`).join('')}</select>
-      <label>Estimated Minutes</label>
+      <label for="em2">Estimated Minutes</label>
       <input id="em2" type="number" value="${r.min || 15}">
-      <label>Description</label>
+      <label for="es">Description</label>
       <input id="es" value="${escHtml(r.desc)}" placeholder="Short room description">
 
-      <label>Tasks &mdash; one per line: <code>question | answer1;answer2</code> (Special tasks like <code>[mcq]</code> or <code>[terminal]</code> are preserved unchanged)</label>
+      <label for="eq">Tasks &mdash; one per line: <code>question | answer1;answer2</code> (Special tasks like <code>[mcq]</code> or <code>[terminal]</code> are preserved unchanged)</label>
       <textarea id="eq" rows="7">${escHtml(tasksText)}</textarea>
 
       <!-- Sub-form: Add MCQ question -->
@@ -323,22 +323,28 @@ function admin() {
         <div class="mcq-form-title">+ Add Multiple Choice Question (MCQ)</div>
         <div class="mcq-grid">
           <div class="mcq-grid-full">
+            <label for="mcq-q" class="sr-only">Question text</label>
             <input id="mcq-q" placeholder="Question text">
           </div>
           <div>
+            <label for="mcq-opt0" class="sr-only">Option 1</label>
             <input id="mcq-opt0" placeholder="Option 1">
           </div>
           <div>
+            <label for="mcq-opt1" class="sr-only">Option 2</label>
             <input id="mcq-opt1" placeholder="Option 2">
           </div>
           <div>
+            <label for="mcq-opt2" class="sr-only">Option 3</label>
             <input id="mcq-opt2" placeholder="Option 3">
           </div>
           <div>
+            <label for="mcq-opt3" class="sr-only">Option 4</label>
             <input id="mcq-opt3" placeholder="Option 4">
           </div>
         </div>
         <div class="mcq-row">
+          <label for="mcq-correct" class="sr-only">Correct option</label>
           <select id="mcq-correct">
             <option value="">-- Select correct option --</option>
             <option value="0">Option 1</option>
@@ -346,6 +352,7 @@ function admin() {
             <option value="2">Option 3</option>
             <option value="3">Option 4</option>
           </select>
+          <label for="mcq-pts" class="sr-only">Points</label>
           <input id="mcq-pts" type="number" value="10" placeholder="Points (10)" style="max-width: 120px;">
           <button type="button" class="btn g s" onclick="addMcqQuestion()">+ Add MCQ</button>
         </div>
@@ -394,6 +401,7 @@ function admin() {
     </div>
     <div class="admin-btn-group">
       <div class="admin-search-box">
+        <label for="student-search-input" class="sr-only">Search students by name or email</label>
         <input id="student-search-input" type="text" placeholder="Search by name or email..." value="${escHtml(studentSearchQuery)}" oninput="onStudentSearchInput(this.value)">
       </div>
       <button type="button" class="btn g s" onclick="exportStudentCSV()">Export CSV</button>
@@ -407,8 +415,10 @@ function admin() {
           <th>Student</th>
           <th>Email</th>
           <th>Rooms</th>
-          <th class="sortable-th" onclick="toggleStudentSort()">
-            Points <span id="student-sort-indicator">${studentSortDesc ? '▼' : '▲'}</span>
+          <th class="sortable-th">
+            <button type="button" class="sortable-btn" onclick="toggleStudentSort()">
+              Points <span id="student-sort-indicator">${studentSortDesc ? '▼' : '▲'}</span>
+            </button>
           </th>
           <th>Best Exam %</th>
           <th>Attempts</th>
@@ -427,6 +437,7 @@ function admin() {
     <div class="backup-desc">Export a complete snapshot of all students, progress, and challenge rooms as a JSON file, restore an existing backup, or reset the environment to factory defaults.</div>
     <div class="backup-actions">
       <button type="button" class="btn g" onclick="downloadBackup()">Download backup</button>
+      <label for="backup-file-input" class="sr-only">Restore backup JSON file</label>
       <input type="file" id="backup-file-input" accept=".json" style="display:none" onchange="handleRestoreBackup(event)">
       <button type="button" class="btn g" onclick="$('backup-file-input').click()">Restore backup</button>
       <button type="button" class="btn btn-danger" onclick="resetEverything()">Reset everything</button>
