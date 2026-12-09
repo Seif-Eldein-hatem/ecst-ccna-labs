@@ -28,10 +28,13 @@ function load() {
     S = null;
   }
 
+  const DEFAULT_ADMIN_EMAIL = 'admin@gmail.com';
+  const DEFAULT_ADMIN_PASS = 'admin1234';
+
   if (!S) {
     S = {
       users: [
-        { name: 'ECST Admin', email: 'admin@ecst.edu', pass: 'Ecst@2026!', role: 'admin' }
+        { name: 'ECST Admin', email: DEFAULT_ADMIN_EMAIL, pass: DEFAULT_ADMIN_PASS, role: 'admin' }
       ],
       prog: {},
       rooms: JSON.parse(JSON.stringify(window.SEED || [])),
@@ -49,46 +52,62 @@ function load() {
     // Admin migration: upgrade legacy admin email and password
     let migrated = false;
     const adminUsers = S.users.filter(u => u.role === 'admin');
-    const hasCurrentAdmin = S.users.some(u => u.email === 'admin@ecst.edu');
+    const existingAtNew = S.users.find(u => u.email === DEFAULT_ADMIN_EMAIL);
+    const hasCurrentAdmin = existingAtNew && existingAtNew.role === 'admin';
 
-    if (adminUsers.length === 1 && !hasCurrentAdmin && adminUsers[0].email !== 'admin@ecst.edu') {
+    if (adminUsers.length === 1 && !hasCurrentAdmin && adminUsers[0].email !== DEFAULT_ADMIN_EMAIL) {
       const oldAdmin = adminUsers[0];
       const oldEmail = oldAdmin.email;
-      const newEmail = 'admin@ecst.edu';
-      oldAdmin.email = newEmail;
-      oldAdmin.pass = 'Ecst@2026!';
 
-      // Move / merge S.prog[oldEmail] -> S.prog[newEmail]
+      if (existingAtNew) {
+        existingAtNew.role = 'admin';
+        existingAtNew.pass = DEFAULT_ADMIN_PASS;
+        S.users = S.users.filter(u => u !== oldAdmin);
+      } else {
+        oldAdmin.email = DEFAULT_ADMIN_EMAIL;
+        oldAdmin.pass = DEFAULT_ADMIN_PASS;
+      }
+
+      // Move / merge S.prog[oldEmail] -> S.prog[DEFAULT_ADMIN_EMAIL]
       if (S.prog && S.prog[oldEmail]) {
-        S.prog[newEmail] = S.prog[newEmail] || {};
+        S.prog[DEFAULT_ADMIN_EMAIL] = S.prog[DEFAULT_ADMIN_EMAIL] || {};
         for (const roomId in S.prog[oldEmail]) {
           const oldList = S.prog[oldEmail][roomId] || [];
-          const existingList = S.prog[newEmail][roomId] || [];
-          S.prog[newEmail][roomId] = [...new Set([...existingList, ...oldList])];
+          const existingList = S.prog[DEFAULT_ADMIN_EMAIL][roomId] || [];
+          S.prog[DEFAULT_ADMIN_EMAIL][roomId] = [...new Set([...existingList, ...oldList])];
         }
         delete S.prog[oldEmail];
       }
 
-      // Move / merge S.exams[oldEmail] -> S.exams[newEmail]
+      // Move / merge S.exams[oldEmail] -> S.exams[DEFAULT_ADMIN_EMAIL]
       if (S.exams && S.exams[oldEmail]) {
-        S.exams[newEmail] = (S.exams[newEmail] || []).concat(S.exams[oldEmail] || []);
+        S.exams[DEFAULT_ADMIN_EMAIL] = (S.exams[DEFAULT_ADMIN_EMAIL] || []).concat(S.exams[oldEmail] || []);
         delete S.exams[oldEmail];
       }
 
-      // Update S.me if it pointed to oldEmail
+      // Update S.me if it pointed to oldEmail or DEFAULT_ADMIN_EMAIL
       if (S.me) {
         if (typeof S.me === 'string' && S.me === oldEmail) {
-          S.me = newEmail;
-        } else if (typeof S.me === 'object' && S.me.email === oldEmail) {
-          S.me.email = newEmail;
-          S.me.pass = 'Ecst@2026!';
+          S.me = DEFAULT_ADMIN_EMAIL;
+        } else if (typeof S.me === 'object' && (S.me.email === oldEmail || S.me.email === DEFAULT_ADMIN_EMAIL)) {
+          S.me.email = DEFAULT_ADMIN_EMAIL;
+          S.me.pass = DEFAULT_ADMIN_PASS;
+          S.me.role = 'admin';
         }
+      }
+      migrated = true;
+    } else if (existingAtNew && existingAtNew.role !== 'admin') {
+      existingAtNew.role = 'admin';
+      existingAtNew.pass = DEFAULT_ADMIN_PASS;
+      if (S.me && typeof S.me === 'object' && S.me.email === DEFAULT_ADMIN_EMAIL) {
+        S.me.role = 'admin';
+        S.me.pass = DEFAULT_ADMIN_PASS;
       }
       migrated = true;
     }
 
     if (!S.users.some(u => u.role === 'admin')) {
-      S.users.push({ name: 'ECST Admin', email: 'admin@ecst.edu', pass: 'Ecst@2026!', role: 'admin' });
+      S.users.push({ name: 'ECST Admin', email: DEFAULT_ADMIN_EMAIL, pass: DEFAULT_ADMIN_PASS, role: 'admin' });
       migrated = true;
     }
 

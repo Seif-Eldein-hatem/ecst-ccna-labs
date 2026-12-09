@@ -261,7 +261,7 @@
         // --- TEST 6: Merge keeps edited rooms and doesn't resurrect deleted ones ---
         test('6. Merge keeps edited rooms and does not resurrect deleted rooms', () => {
           const testState = {
-            users: [{ name: 'Test Admin', email: 'admin@ecst.edu', pass: 'Ecst@2026!', role: 'admin' }],
+            users: [{ name: 'Test Admin', email: 'admin@gmail.com', pass: 'admin1234', role: 'admin' }],
             prog: {},
             rooms: [
               { id: 1, title: 'Edited Room 1 Title', cat: 'Fundamentals', diff: 'Easy', min: 10, desc: 'Edited', edited: true, qs: [{ id: 0, q: 'Q1', a: 'A1' }] }
@@ -327,26 +327,26 @@
           Store.load();
           const s = Store.get();
 
-          const migratedAdmin = s.users.find(u => u.email === 'admin@ecst.edu');
-          assert(migratedAdmin, 'Admin user must be renamed to admin@ecst.edu');
-          assert(migratedAdmin.pass === 'Ecst@2026!', 'Admin password must be updated to Ecst@2026!');
+          const migratedAdmin = s.users.find(u => u.email === 'admin@gmail.com');
+          assert(migratedAdmin, 'Admin user must be renamed to admin@gmail.com');
+          assert(migratedAdmin.pass === 'admin1234', 'Admin password must be updated to admin1234');
           assert(!s.users.some(u => u.email === oldAdminEmail), 'Old admin email must not exist in users');
 
           assert(!s.prog[oldAdminEmail], 'Old admin progress key must be deleted');
-          assert(s.prog['admin@ecst.edu'], 'Progress must be moved to admin@ecst.edu');
-          assert(JSON.stringify(s.prog['admin@ecst.edu'][1]) === JSON.stringify([0, 1]), 'Room 1 progress must match old progress');
+          assert(s.prog['admin@gmail.com'], 'Progress must be moved to admin@gmail.com');
+          assert(JSON.stringify(s.prog['admin@gmail.com'][1]) === JSON.stringify([0, 1]), 'Room 1 progress must match old progress');
 
           assert(!s.exams[oldAdminEmail], 'Old admin exams key must be deleted');
-          assert(s.exams['admin@ecst.edu'] && s.exams['admin@ecst.edu'].length === 1, 'Exams must be moved to admin@ecst.edu');
+          assert(s.exams['admin@gmail.com'] && s.exams['admin@gmail.com'].length === 1, 'Exams must be moved to admin@gmail.com');
 
-          assert(s.me === 'admin@ecst.edu' || (typeof s.me === 'object' && s.me.email === 'admin@ecst.edu'), 'S.me must be updated to admin@ecst.edu');
+          assert(s.me === 'admin@gmail.com' || (typeof s.me === 'object' && s.me.email === 'admin@gmail.com'), 'S.me must be updated to admin@gmail.com');
         });
 
         // --- TEST 9: Second admin created later is NOT renamed ---
         test('9. Second admin created later is NOT renamed', () => {
           const twoAdminsState = {
             users: [
-              { name: 'ECST Admin', email: 'admin@ecst.edu', pass: 'Ecst@2026!', role: 'admin' },
+              { name: 'ECST Admin', email: 'admin@gmail.com', pass: 'admin1234', role: 'admin' },
               { name: 'Second Supervisor', email: 'supervisor2@ecst.edu', pass: 'Secret@2026', role: 'admin' }
             ],
             prog: {},
@@ -497,6 +497,46 @@
           assert(invalidResult && invalidResult.ok === false, "importBackup('not json') must return {ok: false}");
           const snapshotAfterInvalid = JSON.stringify(Store.get());
           assert(snapshotBeforeInvalid === snapshotAfterInvalid, "importBackup('not json') must change nothing");
+        });
+
+        // --- TEST 14: Student registered as admin@gmail.com is promoted without duplicates or data loss ---
+        test('14. Existing student admin@gmail.com becomes admin with new password, no duplicates, and keeps progress', () => {
+          const stateWithStudentAtNewEmail = {
+            users: [
+              { name: 'ECST Admin', email: 'admin@ecst.edu', pass: 'Ecst@2026!', role: 'admin' },
+              { name: 'Existing Student', email: 'admin@gmail.com', pass: 'studentPass99', role: 'student' }
+            ],
+            prog: {
+              'admin@ecst.edu': { 1: [0] },
+              'admin@gmail.com': { 1: [1], 2: [0, 1] }
+            },
+            exams: {
+              'admin@ecst.edu': [{ date: '2026-10-01', correct: 3, total: 5, secs: 90 }],
+              'admin@gmail.com': [{ date: '2026-11-15', correct: 4, total: 5, secs: 100 }]
+            },
+            rooms: (window.SEED || []).slice(0, 3),
+            deleted: [],
+            me: { name: 'Existing Student', email: 'admin@gmail.com', pass: 'studentPass99', role: 'student' }
+          };
+
+          localStorage.setItem('ecst_test', JSON.stringify(stateWithStudentAtNewEmail));
+          Store.load();
+          const s = Store.get();
+
+          const matchingNew = s.users.filter(u => u.email === 'admin@gmail.com');
+          assert(matchingNew.length === 1, 'Must have exactly one admin@gmail.com user (no duplicates)');
+          assert(matchingNew[0].role === 'admin', 'admin@gmail.com must be promoted to role admin');
+          assert(matchingNew[0].pass === 'admin1234', 'admin@gmail.com password must be updated to admin1234');
+          assert(!s.users.some(u => u.email === 'admin@ecst.edu'), 'Old admin@ecst.edu account must be removed');
+
+          assert(!s.prog['admin@ecst.edu'], 'Old admin@ecst.edu progress key must be deleted');
+          assert(s.prog['admin@gmail.com'] && s.prog['admin@gmail.com'][1].includes(0) && s.prog['admin@gmail.com'][1].includes(1), 'Room 1 progress from both accounts must be preserved');
+          assert(JSON.stringify(s.prog['admin@gmail.com'][2]) === JSON.stringify([0, 1]), 'Room 2 student progress must be preserved');
+
+          assert(!s.exams['admin@ecst.edu'], 'Old admin@ecst.edu exams key must be deleted');
+          assert(s.exams['admin@gmail.com'] && s.exams['admin@gmail.com'].length === 2, 'Exam results from both accounts must be preserved');
+
+          assert(s.me && s.me.email === 'admin@gmail.com' && s.me.role === 'admin' && s.me.pass === 'admin1234', 'S.me must be updated to admin role and new password');
         });
 
       } finally {
