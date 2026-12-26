@@ -1,0 +1,22 @@
+/* Night network-operations look: one dark theme with glass panels */
+:root:root { color-scheme: dark; --bg: #09070b; --fg: #f6f1f1; --mut: #ada3a8; --card: rgba(24,18,24,.72); --bd: rgba(255,255,255,.11); --soft: rgba(255,255,255,.07); --red: #ff5a5f; --redsoft: rgba(255,60,70,.16); --ok: #4cd680; --on-accent: #16080a; }
+body { background: radial-gradient(900px 600px at 75% -5%, #4a0f18, transparent), var(--bg) fixed; min-height: 100vh; }
+#net { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+header { margin: 12px auto 0; max-width: 1100px; border: 1px solid var(--bd); border-radius: 999px; top: 8px; background: rgba(15,11,16,.75); backdrop-filter: blur(14px); }
+@media (max-width: 768px) { header { border-radius: 18px; margin: 8px; } }
+.card, .q { backdrop-filter: blur(10px); }
+h1, .hero { letter-spacing: -.03em; }
+.hero { font-size: clamp(3rem, 11vw, 7rem); line-height: .92; margin: 24px 0 40px; text-transform: uppercase; }
+.hero em { font-style: normal; color: var(--accent); text-shadow: 0 0 40px rgba(255,60,70,.6); }
+.study-card { display: block; color: inherit; text-decoration: none; transition: transform .2s, border-color .2s; }
+.study-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 10px 40px var(--redsoft); }
+.btn:not(.g) { box-shadow: 0 0 22px var(--redsoft); }
+.book { width: 100%; height: 80vh; border: 1px solid var(--bd); border-radius: 16px; }
+.clock { position: fixed; right: 16px; bottom: 16px; z-index: 8; display: flex; gap: 12px; align-items: center; padding: 8px 14px; border: 1px solid var(--bd); border-radius: 999px; background: #140f15; font: 600 15px 'JetBrains Mono', monospace; }
+.clock [hidden] { display: none; }
+.clock .low { color: var(--accent); }
+.backup-card, .mcq-form-card, .admin-search-box input { background: var(--card); border-color: var(--bd); color: var(--fg); }
+.backup-title { color: var(--fg); }
+main { padding-bottom: 110px; }
+header img { height: 56px; }
+.auth-logo { height: 140px; }
